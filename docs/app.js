@@ -11,19 +11,19 @@ map.addControl(new maplibregl.NavigationControl());
 
 
 map.on("load", async () => {
-    // Load the community boundaries and monthly birding data.
+    // load the community boundaries and monthly birding data
     const areas = await d3.json("data/community_areas.geojson");
     const monthly = await d3.csv("data/community_monthly.csv", d3.autoType);
 
-    // Start with January 2024.
+    // START w January 2024 -- just jan for now, but could be made dynamic
     const january = monthly.filter(d => d.year === 2024 && d.month === 1);
 
-    // Match each community area to its monthly bird counts.
+    // match each community area to its monthly bird counts
     const birdData = new Map(
         january.map(d => [d.community.trim().toUpperCase(), d])
     );
 
-    // Create one point for each community with reports that month.
+    // build out one point for each community with reports that month
     const points = {
         type: "FeatureCollection",
         features: areas.features.flatMap(area => {
@@ -50,13 +50,13 @@ map.on("load", async () => {
         })
     };
 
-    // Add the points to MapLibre.
+    // points to MapLibre.
     map.addSource("bird-data", {
         type: "geojson",
         data: points
     });
 
-    // Draw circles sized by birds counted.
+    // circles sized by birds counted, colors can figure out later
     map.addLayer({
         id: "bird-circles",
         type: "circle",
@@ -77,7 +77,7 @@ map.on("load", async () => {
             ]
         }
     });
-// Let readers choose what the circle sizes represent.
+// click dropdown for users choose what the circle sizes represent
 const scales = {
     birds: [0, 3, 1000, 6, 10000, 13, 50000, 23],
     species: [0, 3, 25, 7, 75, 13, 150, 23],
@@ -94,7 +94,7 @@ document.getElementById("metric").addEventListener("change", function () {
         ...scales[metric]
     ]);
 });
-    // Click a circle to read its birding totals.
+    // click a circle to read its birding totals.
     map.on("click", "bird-circles", event => {
         const place = event.features[0].properties;
 
