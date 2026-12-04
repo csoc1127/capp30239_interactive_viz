@@ -1,13 +1,80 @@
 
+
+// checklist activity
+let sightings = {};
+
+const startButton = document.getElementById("start-demo");
+const recordPanel = document.getElementById("record-demo");
+const finishButton = document.getElementById("finish-demo");
+const resultPanel = document.getElementById("result-demo");
+const sightingList = document.getElementById("sighting-list");
+
+startButton.addEventListener("click", () => {
+    startButton.hidden = true;
+    recordPanel.hidden = false;
+});
+
+// record the birds the visitor selects
+document.querySelectorAll(".record-bird").forEach(button => {
+    button.addEventListener("click", () => {
+        const name = button.dataset.name;
+        const count = Number(button.dataset.count);
+
+        sightings[name] = (sightings[name] || 0) + count;
+
+        sightingList.textContent = Object.entries(sightings)
+            .map(([bird, total]) => `${bird}: ${total}`)
+            .join(" | ");
+
+        finishButton.disabled = false;
+    });
+});
+
+
+// example checklist
+finishButton.addEventListener("click", () => {
+    const speciesCount = Object.keys(sightings).length;
+
+    const birdCount = Object.values(sightings)
+        .reduce((total, count) => total + count, 0);
+
+    document.getElementById("checklist-result").textContent =
+        `1 checklist | ${speciesCount} species | ${birdCount} birds counted`;
+
+    recordPanel.hidden = true;
+    resultPanel.hidden = false;
+});
+
+
+// let the visitor try again
+document.getElementById("restart-demo").addEventListener("click", () => {
+    sightings = {};
+    resultPanel.hidden = true;
+    recordPanel.hidden = true;
+    startButton.hidden = false;
+    finishButton.disabled = true;
+    sightingList.textContent = "No birds recorded yet.";
+});
+
+
+
+// keep the map focused on chicago
 const map = new maplibregl.Map({
     container: "map",
     style: "https://tiles.stadiamaps.com/styles/stamen_watercolor.json",
     center: [-87.6298, 41.8781],
     zoom: 10,
-    maxZoom: 16
+    minZoom: 9.5,
+    maxZoom: 16,
+    scrollZoom: true,
+    maxBounds: [
+        [-88.4, 41.2],
+        [-87.0, 42.35]
+    ]
 });
 
 map.addControl(new maplibregl.NavigationControl());
+
 
 
 map.on("load", async () => {
@@ -50,7 +117,12 @@ map.on("load", async () => {
         })
     };
 
-    // points to MapLibre.
+
+
+
+
+    // points to MapLibre
+
     map.addSource("bird-data", {
         type: "geojson",
         data: points

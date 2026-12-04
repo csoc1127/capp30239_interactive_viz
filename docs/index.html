@@ -22,18 +22,66 @@
         </p>
     </header>
 
-    <main>
-        <!-- map -->
-         <div class="controls">
-    <label for="metric">Size circles by:</label>
-    <select id="metric">
-        <option value="birds">Birds counted</option>
-        <option value="species">Species reported</option>
-        <option value="checklists">Checklists submitted</option>
-    </select>
-</div>
-        <div id="map"></div>
-    </main>
+
+
+<main>
+
+    <!-- checklist opening -->
+    <section class="field-guide">
+        <p class="eyebrow">A field guide to Chicago birding</p>
+        <h2>You're a birder now.</h2>
+
+        <p>
+            Imagine you're spending a morning birdwatching in Chicago.
+            You open eBird and start a checklist to record what you see.
+        </p>
+
+        <div class="checklist-demo">
+            <p><strong>Location:</strong> Chicago, Illinois</p>
+
+
+            <button id="start-demo">Start checklist</button>
+
+            <div id="record-demo" hidden>
+                <h3>What did you spot?</h3>
+
+                <button class="record-bird" data-name="American Robin" data-count="2">
+                    + 2 American Robins
+                </button>
+
+                <button class="record-bird" data-name="Northern Cardinal" data-count="1">
+                    + 1 Northern Cardinal
+                </button>
+
+                <p id="sighting-list" aria-live="polite">No birds recorded yet.</p>
+
+                <button id="finish-demo" disabled>Finish checklist</button>
+            </div>
+
+            <div id="result-demo" hidden>
+                <h3>Your checklist</h3>
+                <p id="checklist-result" aria-live="polite"></p>
+                <button id="restart-demo">Start again</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Existing map controls -->
+    <div class="controls">
+        <label for="metric">Size circles by:</label>
+        <select id="metric">
+            <option value="birds">Birds counted</option>
+            <option value="species">Species reported</option>
+            <option value="checklists">Checklists submitted</option>
+        </select>
+    </div>
+
+    <!-- Existing watercolor map -->
+    <div id="map"></div>
+
+</main>
+
+
 
     <footer>
         <p>
