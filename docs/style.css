@@ -1,19 +1,55 @@
+/* field guide typeface */
+
+@font-face {
+    font-family: "IM Fell DW Pica";
+    src: url("assets/font/IMFellDWPica-Regular.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "IM Fell DW Pica";
+    src: url("assets/font/IMFellDWPica-Italic.ttf") format("truetype");
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+}
+
+/* colors from the static project */
+:root {
+    --paper: #FAF9F6;
+    --ink: #1F2A2E;
+    --subtle: #626A68;
+    --burgundy: #7A2137;
+    --burgundy-dark: #591729;
+    --rule: #E4E0D9;
+}
+
+/* hidden always means hidden */
+[hidden] {
+    display: none !important;
+}
 
 body {
     margin: 0;
-    background-color: #f8f6f0;
-    color: #293b38;
+    background-color: var(--paper);
+    color: var(--ink);
     font-family: Arial, sans-serif;
 }
 
+/* header sits in the same column as the story */
 header {
-    padding: 25px 40px;
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 40px 30px 0;
 }
 
 .eyebrow {
     font-size: 13px;
     letter-spacing: 1px;
     text-transform: uppercase;
+    color: var(--burgundy);
 }
 
 h1 {
@@ -24,47 +60,28 @@ h1 {
     font-size: 17px;
 }
 
-
-/* give the map some breathing room */
-
+/* room to breathe */
 #map {
-    width: calc(100% - 60px);
-    max-width: 1250px;
+    width: calc(100% - 160px);
+    max-width: 1100px;
     height: 70vh;
     min-height: 450px;
-    margin: 0 auto 50px;
-    border: 1px solid #E4E0D9;
-    border-radius: 10px;
-    overflow: hidden;
-    box-sizing: border-box;
+    margin: 0 auto 80px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
 }
-
-/* keep the controls lined up with the map */
-
-.controls {
-    width: calc(100% - 60px);
-    max-width: 1250px;
-    margin: 0 auto;
-    padding: 15px 0;
-    box-sizing: border-box;
-}
-
-/* a little less padding on smaller screens */
-
-@media (max-width: 650px) {
-    #map,
-    .controls {
-        width: calc(100% - 24px);
-    }
-}
-
 
 footer {
     padding: 20px 40px;
     font-size: 13px;
 }
+
+/* dropdown lines up with the left edge of the map */
 .controls {
-    padding: 12px 40px;
+    width: calc(100% - 160px);
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 12px 0;
     font-size: 15px;
 }
 
@@ -74,48 +91,392 @@ footer {
     font-size: 14px;
 }
 
-/* Opening checklist */
+
+/* opening checklist */
 
 .field-guide {
     max-width: 850px;
-    margin: 45px auto;
+    margin: 30px auto 60px;
     padding: 0 30px;
     line-height: 1.6;
 }
 
 .field-guide h2 {
     font-size: 32px;
-    margin-bottom: 12px;
+    margin: 4px 0 12px;
 }
 
+/* the start button lives outside the card */
+#start-demo {
+    margin: 10px 16px 0 0;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 4px;
+    background: var(--burgundy);
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+#start-demo:hover {
+    background: var(--burgundy-dark);
+}
+
+.skip-link {
+    color: var(--burgundy);
+    font-size: 15px;
+}
+
+/* the card itself, like a page from a field notebook */
 .checklist-demo {
     background: #FFFFFF;
-    border: 1px solid #E4E0D9;
-    padding: 25px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    box-shadow: 0 3px 12px rgba(31, 42, 46, 0.07);
+    padding: 28px 32px;
     margin-top: 25px;
 }
 
+.card-label {
+    margin: 0 0 22px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--subtle);
+}
+
+/* main buttons inside the card */
 .checklist-demo button {
-    background: #7A2137;
+    background: var(--burgundy);
     color: white;
     border: none;
     border-radius: 4px;
-    padding: 12px 17px;
+    padding: 11px 18px;
     margin: 6px 8px 6px 0;
     font-size: 14px;
     cursor: pointer;
 }
 
 .checklist-demo button:hover {
-    background: #591729;
-}
-
-.checklist-demo button:focus-visible {
-    outline: 3px solid #638F81;
-    outline-offset: 3px;
+    background: var(--burgundy-dark);
 }
 
 .checklist-demo button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+.field-guide button:focus-visible {
+    outline: 3px solid #638F81;
+    outline-offset: 3px;
+}
+
+/* the morning as a timeline */
+.moments {
+    list-style: none;
+    margin: 0 0 18px 6px;
+    padding: 0;
+    border-left: 2px dotted var(--rule);
+}
+
+.moment {
+    position: relative;
+    padding: 0 0 18px 24px;
+}
+
+/* the dot on the timeline */
+.moment::before {
+    content: "";
+    position: absolute;
+    left: -7px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--burgundy);
+}
+
+.moment p {
+    margin: 0 0 4px;
+}
+/* starts invisible, d3 fades it in */
+.reveal {
+    opacity: 0;
+}
+.moment-time {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--burgundy);
+}
+
+.moment audio {
+    width: 100%;
+    max-width: 320px;
+    margin-top: 8px;
+}
+
+/* goose choices are small outlined pills */
+.checklist-demo .flock-choice {
+    background: transparent;
+    color: var(--burgundy);
+    border: 1px solid var(--burgundy);
+    border-radius: 999px;
+    padding: 6px 14px;
+    margin: 8px 6px 0 0;
+}
+
+.checklist-demo .flock-choice:hover {
+    background: var(--burgundy);
+    color: white;
+}
+
+/* the goose answer they picked stays filled in */
+.checklist-demo .flock-choice.chosen {
+    background: var(--burgundy);
+    color: white;
+    opacity: 1;
+}
+
+/* trip on the left, birds on the right */
+.checklist-halves {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--rule);
+}
+
+.half h3 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--subtle);
+}
+
+/* label and value side by side */
+.half dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 16px;
+    margin: 0;
+}
+
+.half dt {
+    color: var(--subtle);
+}
+
+.half dd {
+    margin: 0;
+    font-weight: bold;
+}
+
+#bird-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+#bird-list li {
+    padding: 4px 0;
+    border-bottom: 1px dotted var(--rule);
+    font-weight: bold;
+}
+
+#bird-list .empty {
+    font-weight: normal;
+    font-style: italic;
+    color: var(--subtle);
+}
+
+/* the ending */
+#result-demo {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--rule);
+}
+
+/* a slightly crooked rubber stamp */
+.stamp {
+    display: inline-block;
+    margin: 0 0 12px;
+    padding: 4px 14px;
+    border: 3px solid var(--burgundy);
+    border-radius: 4px;
+    color: var(--burgundy);
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transform: rotate(-3deg);
+    opacity: 0.85;
+}
+
+#checklist-result {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.x-note {
+    color: var(--subtle);
+    font-size: 15px;
+}
+
+/* start again is a quiet text link */
+.checklist-demo #restart-demo {
+    background: none;
+    color: var(--burgundy);
+    padding: 0;
+    text-decoration: underline;
+}
+
+/* smaller screens */
+@media (max-width: 650px) {
+    .checklist-demo {
+        padding: 20px;
+    }
+
+    #map,
+    .controls {
+        width: calc(100% - 40px);
+    }
+
+    .checklist-halves {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+}
+
+/* a little more color from the birds themselves */
+
+:root {
+    --robin: #B86F43;
+    --sage: #638F81;
+    --ochre: #D49B63;
+    --lake: #456E7B;
+    --notebook: #FFFDF7;
+}
+
+/* the pages of our field guide */
+
+body {
+    font-family: "Source Sans 3", sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+h1,
+.field-guide h2,
+#result-demo h3 {
+    font-family: "IM Fell DW Pica", Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+}
+
+h1 {
+    font-size: clamp(46px, 6vw, 72px);
+    line-height: 1.1;
+    margin: 18px 0;
+}
+
+.field-guide h2 {
+    font-size: clamp(38px, 4vw, 52px);
+    line-height: 1.15;
+}
+
+.subtitle {
+    font-size: 21px;
+    line-height: 1.45;
+    color: #4B5550;
+}
+
+/* a little visual structure */
+
+header {
+    border-top: 4px solid var(--burgundy);
+}
+
+.eyebrow {
+    font-weight: 600;
+    letter-spacing: 1.5px;
+}
+
+/* the checklist feels more like a notebook */
+
+.checklist-demo {
+    background: var(--notebook);
+    border-top: 4px solid var(--robin);
+}
+
+.card-label {
+    color: var(--lake);
+}
+
+/* bird sightings get their own color */
+
+.moment::before {
+    background: var(--sage);
+}
+
+.moment[data-bird]::before {
+    background: var(--robin);
+}
+
+#bird-list li {
+    color: var(--lake);
+}
+
+/* a little variation in the buttons */
+
+.checklist-demo #next-moment {
+    background: var(--lake);
+}
+
+.checklist-demo #finish-demo {
+    background: var(--robin);
+}
+/* give the headings some personality */
+
+
+
+h1 {
+    font-size: clamp(46px, 6vw, 72px);
+    line-height: 1.1;
+}
+
+.field-guide h2 {
+    font-size: clamp(38px, 4vw, 52px);
+    line-height: 1.15;
+}
+/* two fonts, one consistent system?? */
+
+body {
+    font-family: "Source Sans 3", Arial, sans-serif;
+}
+
+/* buttons and controls use the same font as the body */
+
+button,
+select,
+input,
+textarea {
+    font-family: inherit;
+}
+
+/* imfell font is just for the big storytelling headings */
+
+h1,
+.field-guide h2 {
+    font-family: "IM Fell DW Pica", Georgia, serif;
+    font-weight: 400;
+}
+
+/* smaller headings stay clean */
+
+#result-demo h3 {
+    font-family: "Source Sans 3", Arial, sans-serif;
 }

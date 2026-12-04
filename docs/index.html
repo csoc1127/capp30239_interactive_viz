@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -22,66 +21,131 @@
         </p>
     </header>
 
+    <main>
 
+        <!-- scene 1: a practice checklist -->
+        <section class="field-guide">
+            <p class="eyebrow">a field guide to chicago birding</p>
+            <h2>You're a birder now.</h2>
 
-<main>
+            <p>
+                It's a weekday morning in Chicago, and you've decided to go
+                birdwatching. You open eBird and start a checklist.
+            </p>
 
-    <!-- checklist opening -->
-    <section class="field-guide">
-        <p class="eyebrow">A field guide to Chicago birding</p>
-        <h2>You're a birder now.</h2>
+            <button id="start-demo" type="button">Start a practice checklist</button>
+            <a href="#map-section" class="skip-link">Skip to the map</a>
 
-        <p>
-            Imagine you're spending a morning birdwatching in Chicago.
-            You open eBird and start a checklist to record what you see.
-        </p>
+            <div id="checklist-card" class="checklist-demo" hidden>
+                <p class="card-label">practice checklist · nothing is sent to eBird</p>
 
-        <div class="checklist-demo">
-            <p><strong>Location:</strong> Chicago, Illinois</p>
+                <!-- the morning, one moment at a time -->
+                <ol class="moments">
+                    <li class="moment" data-minutes="0">
+                        <p class="moment-time">7:05 a.m.</p>
+                        <p>You start your checklist. Your coffee is still too hot to drink.</p>
+                    </li>
 
+                    <!-- no bird here, the clock keeps running anyway -->
+                    <li class="moment" data-minutes="7" hidden>
+                        <p class="moment-time">7:12 a.m.</p>
+                        <p>Something moves in the trees!</p>
+                        <p class="reveal">…It's a squirrel.</p>
+                        <p class="reveal">Squirrels do not go on the checklist.</p>
+                    </li>
 
-            <button id="start-demo">Start checklist</button>
+                    <li class="moment" data-minutes="14"
+                        data-bird="American Robin" data-count="2" hidden>
+                        <p class="moment-time">7:19 a.m.</p>
+                        <p>Two robins on the lawn, tugging at worms.</p>
+                    </li>
 
-            <div id="record-demo" hidden>
-                <h3>What did you spot?</h3>
+                    <!-- heard, not seen, still counts -->
+                    <li class="moment" data-minutes="21"
+                        data-bird="Northern Cardinal" data-count="1" hidden>
+                        <p class="moment-time">7:26 a.m.</p>
+                        <p>
+                            <em>Cheer-cheer-cheer</em> from inside a shrub. You never see it.
+                            A bird you only hear still counts.
+                        </p>
+                        <audio controls preload="none"
+                               src="assets/audio/northern_cardinal_XC468374.mp3#t=0,8">
+                        </audio>
+                    </li>
 
-                <button class="record-bird" data-name="American Robin" data-count="2">
-                    + 2 American Robins
-                </button>
+                    <!-- the visitor picks the count, x means seen but not counted -->
+                    <li class="moment" data-minutes="29" data-bird="Canada Goose" hidden>
+                        <p class="moment-time">7:34 a.m.</p>
+                        <p>Honking overhead. A wobbly V of geese. How many?</p>
+                        <div class="flock-choices">
+                            <button type="button" class="flock-choice" data-count="10">About 10</button>
+                            <button type="button" class="flock-choice" data-count="25">About 25</button>
+                            <button type="button" class="flock-choice" data-count="50">About 50</button>
+                            <button type="button" class="flock-choice" data-count="X">Too many to count</button>
+                        </div>
+                    </li>
+                </ol>
 
-                <button class="record-bird" data-name="Northern Cardinal" data-count="1">
-                    + 1 Northern Cardinal
-                </button>
+                <button id="next-moment" type="button">Keep birding</button>
+                <button id="finish-demo" type="button" hidden>Finish checklist</button>
 
-                <p id="sighting-list" aria-live="polite">No birds recorded yet.</p>
+                <!-- the two halves of every checklist -->
+                <div class="checklist-halves">
+                    <div class="half">
+                        <h3>Your trip</h3>
+                        <dl>
+                            <dt>Started</dt>
+                            <dd>7:05 a.m.</dd>
+                            <dt>Time spent</dt>
+                            <dd id="trip-minutes">0 minutes</dd>
+                            <dt>Birders</dt>
+                            <dd>1</dd>
+                            <dt>Reported every bird?</dt>
+                            <dd>Yes</dd>
+                        </dl>
+                    </div>
 
-                <button id="finish-demo" disabled>Finish checklist</button>
+                    <div class="half">
+                        <h3>Your birds</h3>
+                        <ul id="bird-list" aria-live="polite">
+                            <li class="empty">None yet</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- the ending -->
+                <div id="result-demo" hidden>
+                    <p class="stamp">practice · not submitted</p>
+                    <p id="checklist-result"></p>
+                    <!-- only shows if they picked too many to count -->
+                    <p id="x-note" class="x-note" hidden>
+                        Your geese are on the list, just without a number. eBird lets
+                        birders do that, and about 2% of Chicago's bird records from
+                        2020 to 2024 were logged the same way.
+                    </p>
+                    <p>
+                        Every checklist records the trip. Only some trips turn up
+                        a lot of birds. Keep that in mind on the map.
+                    </p>
+                    <button id="restart-demo" type="button">Start again</button>
+                </div>
             </div>
+        </section>
 
-            <div id="result-demo" hidden>
-                <h3>Your checklist</h3>
-                <p id="checklist-result" aria-live="polite"></p>
-                <button id="restart-demo">Start again</button>
-            </div>
+        <!-- map controls -->
+        <div class="controls" id="map-section">
+            <label for="metric">Size circles by:</label>
+            <select id="metric">
+                <option value="birds">Birds counted</option>
+                <option value="species">Species reported</option>
+                <option value="checklists">Checklists submitted</option>
+            </select>
         </div>
-    </section>
 
-    <!-- Existing map controls -->
-    <div class="controls">
-        <label for="metric">Size circles by:</label>
-        <select id="metric">
-            <option value="birds">Birds counted</option>
-            <option value="species">Species reported</option>
-            <option value="checklists">Checklists submitted</option>
-        </select>
-    </div>
+        <!-- watercolor map -->
+        <div id="map"></div>
 
-    <!-- Existing watercolor map -->
-    <div id="map"></div>
-
-</main>
-
-
+    </main>
 
     <footer>
         <p>
@@ -90,6 +154,11 @@
             <a href="https://stamen.com/">Stamen Design</a> and
             <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.
             Map rendering with <a href="https://maplibre.org/">MapLibre GL JS</a>.
+        </p>
+        <p>
+            Cardinal song: Giuseppe Speranza,
+            <a href="https://xeno-canto.org/468374">XC468374</a>, xeno-canto,
+            <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.
         </p>
     </footer>
 

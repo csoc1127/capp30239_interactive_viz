@@ -1,61 +1,162 @@
-
-
-// checklist activity
-let sightings = {};
-
+// practice checklist
 const startButton = document.getElementById("start-demo");
-const recordPanel = document.getElementById("record-demo");
+const checklistCard = document.getElementById("checklist-card");
+const nextButton = document.getElementById("next-moment");
 const finishButton = document.getElementById("finish-demo");
 const resultPanel = document.getElementById("result-demo");
-const sightingList = document.getElementById("sighting-list");
+const birdList = document.getElementById("bird-list");
+const tripMinutes = document.getElementById("trip-minutes");
+const xNote = document.getElementById("x-note");
 
+// every moment in the story, in order
+const moments = Array.from(document.querySelectorAll(".moment"));
+
+let current = 0;      // which moment we're on
+let minutes = 0;      // time spent so far
+let sightings = {};   // bird name -> count, like a python dict
+
+// skip the fade for people who turned off animations on their computer
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+
+// open the card
 startButton.addEventListener("click", () => {
+    checklistCard.hidden = false;
     startButton.hidden = true;
-    recordPanel.hidden = false;
 });
 
-// record the birds the visitor selects
-document.querySelectorAll(".record-bird").forEach(button => {
+
+// keep birding: show the next moment
+nextButton.addEventListener("click", () => {
+    current += 1;
+    showMoment(moments[current]);
+});
+
+function showMoment(moment) {
+    moment.hidden = false;
+    
+    // lines marked reveal fade in one after another
+    d3.select(moment)
+        .selectAll(".reveal")
+        .style("opacity", 0)
+        .transition()
+        .delay((d, i) => reduceMotion ? 0 : 800 + i * 1400)
+        .duration(reduceMotion ? 0 : 700)
+        .style("opacity", 1);
+
+    // the clock always moves, birds or not
+    minutes = Number(moment.dataset.minutes);
+    tripMinutes.textContent = `${minutes} minutes`;
+
+    const bird = moment.dataset.bird;
+    const count = moment.dataset.count;
+
+    // a bird with a set count goes straight on the list
+    if (bird && count) {
+        sightings[bird] = Number(count);
+        showBirds();
+    }
+
+    // a bird with no count means the visitor has to pick one first
+    const waitingForChoice = Boolean(bird && !count);
+    updateButtons(waitingForChoice);
+}
+
+
+// the goose question
+document.querySelectorAll(".flock-choice").forEach(button => {
     button.addEventListener("click", () => {
-        const name = button.dataset.name;
-        const count = Number(button.dataset.count);
+        const moment = button.closest(".moment");
+        const count = button.dataset.count;
 
-        sightings[name] = (sightings[name] || 0) + count;
+        // x means seen but not counted, just like in ebird
+        sightings[moment.dataset.bird] = count === "X" ? "X" : Number(count);
+        showBirds();
 
-        sightingList.textContent = Object.entries(sightings)
-            .map(([bird, total]) => `${bird}: ${total}`)
-            .join(" | ");
+        // lock in the answer
+        moment.querySelectorAll(".flock-choice").forEach(choice => {
+            choice.disabled = true;
+        });
+        button.classList.add("chosen");
 
-        finishButton.disabled = false;
+        updateButtons(false);
     });
 });
 
 
-// example checklist
-finishButton.addEventListener("click", () => {
-    const speciesCount = Object.keys(sightings).length;
+// show keep birding or finish, never both
+function updateButtons(waitingForChoice) {
+    const lastMoment = current === moments.length - 1;
 
-    const birdCount = Object.values(sightings)
+    nextButton.hidden = waitingForChoice || lastMoment;
+    finishButton.hidden = waitingForChoice || !lastMoment;
+}
+
+
+// redraw the your birds list
+function showBirds() {
+    birdList.innerHTML = "";
+
+    const entries = Object.entries(sightings);
+
+    if (entries.length === 0) {
+        birdList.innerHTML = '<li class="empty">None yet</li>';
+        return;
+    }
+
+    for (const [name, count] of entries) {
+        const item = document.createElement("li");
+        item.textContent = count === "X"
+            ? `${name} · X (seen, not counted)`
+            : `${name} · ${count}`;
+        birdList.appendChild(item);
+    }
+}
+
+
+// finish the checklist
+finishButton.addEventListener("click", () => {
+    const counts = Object.values(sightings);
+    const species = counts.length;
+
+    // x is not a number, so leave it out of the bird total
+    const birds = counts
+        .filter(count => count !== "X")
         .reduce((total, count) => total + count, 0);
 
     document.getElementById("checklist-result").textContent =
-        `1 checklist | ${speciesCount} species | ${birdCount} birds counted`;
+        `1 checklist · ${minutes} minutes · ${species} species · ${birds} birds counted`;
 
-    recordPanel.hidden = true;
+    xNote.hidden = !counts.includes("X");
+
+    finishButton.hidden = true;
     resultPanel.hidden = false;
 });
 
 
-// let the visitor try again
+// start again from 7:05
 document.getElementById("restart-demo").addEventListener("click", () => {
+    current = 0;
+    minutes = 0;
     sightings = {};
-    resultPanel.hidden = true;
-    recordPanel.hidden = true;
-    startButton.hidden = false;
-    finishButton.disabled = true;
-    sightingList.textContent = "No birds recorded yet.";
-});
 
+    // hide every moment except the first
+    moments.forEach((moment, index) => {
+        moment.hidden = index !== 0;
+    });
+
+    document.querySelectorAll(".flock-choice").forEach(choice => {
+        choice.disabled = false;
+        choice.classList.remove("chosen");
+    });
+
+    tripMinutes.textContent = "0 minutes";
+    showBirds();
+
+    resultPanel.hidden = true;
+    xNote.hidden = true;
+    updateButtons(false);
+});
 
 
 // keep the map focused on chicago
@@ -76,13 +177,12 @@ const map = new maplibregl.Map({
 map.addControl(new maplibregl.NavigationControl());
 
 
-
 map.on("load", async () => {
     // load the community boundaries and monthly birding data
     const areas = await d3.json("data/community_areas.geojson");
     const monthly = await d3.csv("data/community_monthly.csv", d3.autoType);
 
-    // START w January 2024 -- just jan for now, but could be made dynamic
+    // start with january 2024 for now, slider comes later
     const january = monthly.filter(d => d.year === 2024 && d.month === 1);
 
     // match each community area to its monthly bird counts
@@ -90,7 +190,7 @@ map.on("load", async () => {
         january.map(d => [d.community.trim().toUpperCase(), d])
     );
 
-    // build out one point for each community with reports that month
+    // one point for each community with reports that month
     const points = {
         type: "FeatureCollection",
         features: areas.features.flatMap(area => {
@@ -117,18 +217,13 @@ map.on("load", async () => {
         })
     };
 
-
-
-
-
-    // points to MapLibre
-
+    // hand the points to maplibre
     map.addSource("bird-data", {
         type: "geojson",
         data: points
     });
 
-    // circles sized by birds counted, colors can figure out later
+    // circles sized by birds counted
     map.addLayer({
         id: "bird-circles",
         type: "circle",
@@ -149,34 +244,36 @@ map.on("load", async () => {
             ]
         }
     });
-// click dropdown for users choose what the circle sizes represent
-const scales = {
-    birds: [0, 3, 1000, 6, 10000, 13, 50000, 23],
-    species: [0, 3, 25, 7, 75, 13, 150, 23],
-    checklists: [0, 3, 10, 6, 100, 13, 500, 23]
-};
 
-document.getElementById("metric").addEventListener("change", function () {
-    const metric = this.value;
+    // dropdown lets visitors choose what the circle sizes represent
+    const scales = {
+        birds: [0, 3, 1000, 6, 10000, 13, 50000, 23],
+        species: [0, 3, 25, 7, 75, 13, 150, 23],
+        checklists: [0, 3, 10, 6, 100, 13, 500, 23]
+    };
 
-    map.setPaintProperty("bird-circles", "circle-radius", [
-        "interpolate",
-        ["linear"],
-        ["coalesce", ["get", metric], 0],
-        ...scales[metric]
-    ]);
-});
-    // click a circle to read its birding totals.
+    document.getElementById("metric").addEventListener("change", function () {
+        const metric = this.value;
+
+        map.setPaintProperty("bird-circles", "circle-radius", [
+            "interpolate",
+            ["linear"],
+            ["coalesce", ["get", metric], 0],
+            ...scales[metric]
+        ]);
+    });
+
+    // click a circle to read its birding totals
     map.on("click", "bird-circles", event => {
         const place = event.features[0].properties;
 
         new maplibregl.Popup()
             .setLngLat(event.lngLat)
             .setText(
-            `${place.community}: ${Number(place.birds).toLocaleString()} birds reported in January 
-            2024`)
+                `${place.community}: ${Number(place.birds).toLocaleString()} birds reported in January 2024`
+            )
             .addTo(map);
     });
 
-    console.log(`Displayed ${points.features.length} community areas.`);
+    console.log(`displayed ${points.features.length} community areas`);
 });
