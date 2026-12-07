@@ -86,7 +86,7 @@ header {
 }
 
 .eyebrow {
-    margin: 0 0 12px;
+    margin: 0 0 28px;
     font-size: 21px;
     letter-spacing: 0.055em;
     text-transform: uppercase;
@@ -555,6 +555,11 @@ footer {
 
 .panel-stats dt {
     font-size: 15px;
+}
+
+.panel-caveat {
+    margin: 14px 0 0;
+    font-size: 19px;
 }
 
 #community-chart {
