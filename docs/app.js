@@ -185,20 +185,14 @@ document.getElementById("continue-map")?.addEventListener("click", () => {
     });
 });
 
-
 // keep the map focused on chicago
 const map = new maplibregl.Map({
     container: "map",
     style: "https://tiles.stadiamaps.com/styles/stamen_watercolor.json",
-    center: [-87.6298, 41.8781],
-    zoom: 10,
-    minZoom: 9.5,
+    bounds: [[-87.94, 41.64], [-87.52, 42.03]],   // chicago's edges, roughly
+    fitBoundsOptions: { padding: 20 },
     maxZoom: 16,
-    scrollZoom: true,
-    maxBounds: [
-        [-88.4, 41.2],
-        [-87.0, 42.35]
-    ]
+    scrollZoom: true
 });
 
 map.addControl(new maplibregl.NavigationControl());
@@ -231,7 +225,8 @@ map.on("load", async () => {
     const period = document.getElementById("map-period");
     const metricButtons = document.querySelectorAll(".metric-button");
 
-    let selectedMonth = 1;
+        // read the slider itself, some browsers remember where it was after a reload
+    let selectedMonth = Number(slider.value);
     let selectedMetric = "birds";
     let openPopup = null;
 
