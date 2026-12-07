@@ -203,7 +203,7 @@ h1 {
 
 .moment {
     position: relative;
-    padding: 0 0 20px 24px;
+    padding: 0 0 30px 24px;
 }
 
 .moment::before {
@@ -216,14 +216,28 @@ h1 {
     background: var(--burgundy);
     border-radius: 50%;
 }
+/* the story should be easy to read */
 
 .moment p {
-    margin: 0 0 5px;
+    margin: 0 0 10px;
+    font-size: 23px;
+    line-height: 1.45;
 }
+/* .moment p {
+    margin: 0 0 5px;
+} */
 
-.moment-time {
+/* .moment-time {
     font-size: 21px;
     font-weight: 400;
+} */
+ /* make the time feel like a chapter heading */
+
+.moment .moment-time {
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 10px;
 }
 
 /* d3 reveals the squirrel lines */
@@ -343,6 +357,67 @@ h1 {
     line-height: 1.2;
 }
 .controls,
+
+
+/* explore the months */
+
+.month-control {
+    max-width: 650px;
+    margin: 24px 0 30px;
+}
+
+.month-control label,
+#metric-prompt {
+    display: block;
+    margin: 0 0 12px;
+    font-size: 21px;
+}
+
+#month-slider {
+    display: block;
+    width: 100%;
+    margin: 16px 0 6px;
+    accent-color: var(--burgundy);
+    cursor: pointer;
+}
+
+.month-endpoints {
+    display: flex;
+    justify-content: space-between;
+    font-size: 17px;
+}
+
+/* choose what the circles represent */
+
+.metric-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.metric-button {
+    padding: 12px 18px;
+    border: 1px solid var(--burgundy);
+    border-radius: 5px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 19px;
+    cursor: pointer;
+}
+
+.metric-button:hover,
+.metric-button.is-active {
+    background: var(--burgundy);
+    color: white;
+}
+
+.metric-button:focus-visible {
+    outline: 3px solid var(--burgundy);
+    outline-offset: 3px;
+}
+
 #map {
     width: calc(100% - 80px);
     max-width: 1100px;

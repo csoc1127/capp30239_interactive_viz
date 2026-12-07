@@ -205,102 +205,256 @@ map.addControl(new maplibregl.NavigationControl());
 
 
 map.on("load", async () => {
-    // load the community boundaries and monthly birding data
+    // grab the boundaries and the 2024 monthly reports
     const areas = await d3.json("data/community_areas.geojson");
-    const monthly = await d3.csv("data/community_monthly.csv", d3.autoType);
+    const allMonths = await d3.csv("data/community_monthly.csv", d3.autoType);
+    const data2024 = allMonths.filter(d => d.year === 2024);
 
-    // start with january 2024 for now, slider comes later
-    const january = monthly.filter(d => d.year === 2024 && d.month === 1);
+    const monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    ];
 
-    // match each community area to its monthly bird counts
-    const birdData = new Map(
-        january.map(d => [d.community.trim().toUpperCase(), d])
-    );
-
-    // one point for each community with reports that month
-    const points = {
-        type: "FeatureCollection",
-        features: areas.features.flatMap(area => {
-            const name = area.properties.community.trim().toUpperCase();
-            const record = birdData.get(name);
-
-            if (!record) {
-                return [];
-            }
-
-            return [{
-                type: "Feature",
-                geometry: {
-                    type: "Point",
-                    coordinates: d3.geoCentroid(area)
-                },
-                properties: {
-                    community: name,
-                    birds: record.birds_counted ?? 0,
-                    species: record.species,
-                    checklists: record.checklists
-                }
-            }];
-        })
-    };
-
-    // hand the points to maplibre
-    map.addSource("bird-data", {
-        type: "geojson",
-        data: points
-    });
-
-    // circles sized by birds counted
-    map.addLayer({
-        id: "bird-circles",
-        type: "circle",
-        source: "bird-data",
-        paint: {
-            "circle-color": "#7A2137",
-            "circle-opacity": 0.65,
-            "circle-stroke-color": "#FFFFFF",
-            "circle-stroke-width": 1,
-            "circle-radius": [
-                "interpolate",
-                ["linear"],
-                ["get", "birds"],
-                0, 3,
-                1000, 6,
-                10000, 13,
-                50000, 23
-            ]
-        }
-    });
-
-    // dropdown lets visitors choose what the circle sizes represent
     const scales = {
         birds: [0, 3, 1000, 6, 10000, 13, 50000, 23],
         species: [0, 3, 25, 7, 75, 13, 150, 23],
         checklists: [0, 3, 10, 6, 100, 13, 500, 23]
     };
 
-    document.getElementById("metric").addEventListener("change", function () {
-        const metric = this.value;
+    const metricLabels = {
+        birds: "birds counted",
+        species: "species reported",
+        checklists: "checklists submitted"
+    };
+
+    const slider = document.getElementById("month-slider");
+    const period = document.getElementById("map-period");
+    const metricButtons = document.querySelectorAll(".metric-button");
+
+    let selectedMonth = 1;
+    let selectedMetric = "birds";
+    let openPopup = null;
+
+    // build community points for the chosen month and measure
+    function makePoints(month, metric) {
+        const reports = new Map(
+            data2024
+                .filter(d => d.month === month)
+                .map(d => [d.community.trim().toUpperCase(), d])
+        );
+
+        return {
+            type: "FeatureCollection",
+            features: areas.features.flatMap(area => {
+                const name = area.properties.community.trim().toUpperCase();
+                const report = reports.get(name);
+
+                if (!report) return [];
+
+                const values = {
+                    birds: report.birds_counted,
+                    species: report.species,
+                    checklists: report.checklists
+                };
+
+                // missing data isn't zero
+                if (!Number.isFinite(values[metric])) return [];
+
+                return [{
+                    type: "Feature",
+                    geometry: {
+                        type: "Point",
+                        coordinates: d3.geoCentroid(area)
+                    },
+                    properties: {
+                        community: name,
+                        ...values
+                    }
+                }];
+            })
+        };
+    }
+
+    // add the data to our watercolor map
+    map.addSource("bird-data", {
+        type: "geojson",
+        data: makePoints(selectedMonth, selectedMetric)
+    });
+
+    map.addLayer({
+        id: "bird-circles",
+        type: "circle",
+        source: "bird-data",
+        paint: {
+            "circle-color": "#7A2137",
+            "circle-opacity": 0.85,
+            "circle-stroke-color": "#FFFFFF",
+            "circle-stroke-width": 1.5,
+            "circle-radius": [
+                "interpolate",
+                ["linear"],
+                ["get", selectedMetric],
+                ...scales[selectedMetric]
+            ]
+        }
+    });
+
+    // keep the date, circles, and active button in sync
+    function updateMap() {
+        const monthName = monthNames[selectedMonth - 1];
+
+        period.textContent = `Chicago birding · ${monthName} 2024`;
+        slider.setAttribute("aria-valuetext", `${monthName} 2024`);
+
+        if (openPopup) openPopup.remove();
+
+        map.getSource("bird-data").setData(
+            makePoints(selectedMonth, selectedMetric)
+        );
 
         map.setPaintProperty("bird-circles", "circle-radius", [
             "interpolate",
             ["linear"],
-            ["coalesce", ["get", metric], 0],
-            ...scales[metric]
+            ["get", selectedMetric],
+            ...scales[selectedMetric]
         ]);
+
+        metricButtons.forEach(button => {
+            const active = button.dataset.metric === selectedMetric;
+
+            button.classList.toggle("is-active", active);
+            button.setAttribute("aria-pressed", String(active));
+        });
+    }
+
+    // when the month changes, redraw the circles
+    slider.addEventListener("input", () => {
+        selectedMonth = Number(slider.value);
+        updateMap();
     });
 
-    // click a circle to read its birding totals
+    // when the measure changes, resize the circles
+    metricButtons.forEach(button => {
+        button.addEventListener("click", () => {
+            selectedMetric = button.dataset.metric;
+            updateMap();
+        });
+    });
+
+    // tell the visitor what was reported in that community
     map.on("click", "bird-circles", event => {
         const place = event.features[0].properties;
+        const value = Number(place[selectedMetric]).toLocaleString();
 
-        new maplibregl.Popup()
+        openPopup = new maplibregl.Popup()
             .setLngLat(event.lngLat)
             .setText(
-                `${place.community}: ${Number(place.birds).toLocaleString()} birds reported in January 2024`
+                `${place.community} · ${monthNames[selectedMonth - 1]} 2024: ` +
+                `${value} ${metricLabels[selectedMetric]}`
             )
             .addTo(map);
     });
 
-    console.log(`displayed ${points.features.length} community areas`);
+    updateMap();
 });
+
+// map.on("load", async () => {
+//     // load the community boundaries and monthly birding data
+//     const areas = await d3.json("data/community_areas.geojson");
+//     const monthly = await d3.csv("data/community_monthly.csv", d3.autoType);
+
+//     // start with january 2024 for now, slider comes later
+//     const january = monthly.filter(d => d.year === 2024 && d.month === 1);
+
+//     // match each community area to its monthly bird counts
+//     const birdData = new Map(
+//         january.map(d => [d.community.trim().toUpperCase(), d])
+//     );
+
+//     // one point for each community with reports that month
+//     const points = {
+//         type: "FeatureCollection",
+//         features: areas.features.flatMap(area => {
+//             const name = area.properties.community.trim().toUpperCase();
+//             const record = birdData.get(name);
+
+//             if (!record) {
+//                 return [];
+//             }
+
+//             return [{
+//                 type: "Feature",
+//                 geometry: {
+//                     type: "Point",
+//                     coordinates: d3.geoCentroid(area)
+//                 },
+//                 properties: {
+//                     community: name,
+//                     birds: record.birds_counted ?? 0,
+//                     species: record.species,
+//                     checklists: record.checklists
+//                 }
+//             }];
+//         })
+//     };
+
+//     // hand the points to maplibre
+//     map.addSource("bird-data", {
+//         type: "geojson",
+//         data: points
+//     });
+
+//     // circles sized by birds counted
+//     map.addLayer({
+//         id: "bird-circles",
+//         type: "circle",
+//         source: "bird-data",
+//         paint: {
+//             "circle-color": "#7A2137",
+//             "circle-opacity": 0.65,
+//             "circle-stroke-color": "#FFFFFF",
+//             "circle-stroke-width": 1,
+//             "circle-radius": [
+//                 "interpolate",
+//                 ["linear"],
+//                 ["get", "birds"],
+//                 0, 3,
+//                 1000, 6,
+//                 10000, 13,
+//                 50000, 23
+//             ]
+//         }
+//     });
+
+//     // dropdown lets visitors choose what the circle sizes represent
+//     const scales = {
+//         birds: [0, 3, 1000, 6, 10000, 13, 50000, 23],
+//         species: [0, 3, 25, 7, 75, 13, 150, 23],
+//         checklists: [0, 3, 10, 6, 100, 13, 500, 23]
+//     };
+
+//     document.getElementById("metric").addEventListener("change", function () {
+//         const metric = this.value;
+
+//         map.setPaintProperty("bird-circles", "circle-radius", [
+//             "interpolate",
+//             ["linear"],
+//             ["coalesce", ["get", metric], 0],
+//             ...scales[metric]
+//         ]);
+//     });
+
+//     // click a circle to read its birding totals
+//     map.on("click", "bird-circles", event => {
+//         const place = event.features[0].properties;
+
+//         new maplibregl.Popup()
+//             .setLngLat(event.lngLat)
+//             .setText(
+//                 `${place.community}: ${Number(place.birds).toLocaleString()} birds reported in January 2024`
+//             )
+//             .addTo(map);
+//     });
+
+//     console.log(`displayed ${points.features.length} community areas`);
+// });

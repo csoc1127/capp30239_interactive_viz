@@ -141,16 +141,65 @@
         </section>
 
         <!-- map controls -->
-        <div class="controls" id="map-section">
-            <!-- the month we're looking at -->
-        <h2 id="map-period">Chicago birding · January 2024</h2>
-            <label for="metric">Size circles by:</label>
-            <select id="metric">
-                <option value="birds">Birds counted</option>
-                <option value="species">Species reported</option>
-                <option value="checklists">Checklists submitted</option>
-            </select>
+ 
+<!-- explore one year of chicago birding -->
+<div class="controls" id="map-section">
+
+    <h2 id="map-period">Chicago birding · January 2024</h2>
+
+    <!-- move through the seasons -->
+    <div class="month-control">
+        <label for="month-slider">Move through 2024</label>
+
+        <input
+            type="range"
+            id="month-slider"
+            min="1"
+            max="12"
+            step="1"
+            value="1"
+            aria-valuetext="January 2024"
+        >
+
+        <div class="month-endpoints">
+            <span>January</span>
+            <span>December</span>
         </div>
+    </div>
+
+    <!-- the same three measures from our checklist -->
+    <div class="metric-control">
+        <p id="metric-prompt">Size circles by</p>
+
+        <div class="metric-buttons"
+             role="group"
+             aria-labelledby="metric-prompt">
+
+            <button type="button"
+                    class="metric-button"
+                    data-metric="checklists"
+                    aria-pressed="false">
+                Checklists submitted
+            </button>
+
+            <button type="button"
+                    class="metric-button"
+                    data-metric="species"
+                    aria-pressed="false">
+                Species reported
+            </button>
+
+            <button type="button"
+                    class="metric-button is-active"
+                    data-metric="birds"
+                    aria-pressed="true">
+                Birds counted
+            </button>
+        </div>
+    </div>
+
+</div>
+
 
         <!-- watercolor map -->
         <div id="map"></div>
@@ -176,7 +225,8 @@
     <script src="https://unpkg.com/maplibre-gl@5.23.0/dist/maplibre-gl.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
     <!-- load the latest checklist and map code -->
-    <script src="app.js?v=20261206-2"></script>
+     <script src="app.js?v=20261206-3"></script>
+    <!-- <script src="app.js?v=20261206-2"></script> -->
     <!-- <script src="app.js"></script> -->
 </body>
 
