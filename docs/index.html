@@ -13,31 +13,30 @@
 </head>
 
 <body>
-    <header>
-        <p class="eyebrow">Chicago eBird data | 2020 to 2024</p>
-        <h1>A Year of Birding in Chicago</h1>
-        <p class="subtitle">
-            Exploring the birds Chicagoans report throughout the year.
-        </p>
-    </header>
+
+<header>
+    <p class="eyebrow">a year of birding in chicago · 2024</p>
+
+    <h1>You're a birder now.</h1>
+
+    <p class="subtitle">
+        A checklist is a record of one birding outing.
+        Come spend a morning looking around, listening, and hopefully experiencing the joy of birding!
+    </p>
+</header>
+
 
     <main>
 
         <!-- scene 1: a practice checklist -->
         <section class="field-guide">
-            <p class="eyebrow">a field guide to chicago birding</p>
-            <h2>You're a birder now.</h2>
 
-            <p>
-                It's a weekday morning in Chicago, and you've decided to go
-                birdwatching. You open eBird and start a checklist.
-            </p>
 
             <button id="start-demo" type="button">Start a practice checklist</button>
             <a href="#map-section" class="skip-link">Skip to the map</a>
 
             <div id="checklist-card" class="checklist-demo" hidden>
-                <p class="card-label">practice checklist · nothing is sent to eBird</p>
+
 
                 <!-- the morning, one moment at a time -->
                 <ol class="moments">
@@ -115,7 +114,10 @@
 
                 <!-- the ending -->
                 <div id="result-demo" hidden>
+
                     <p class="stamp">practice · not submitted</p>
+
+                    
                     <p id="checklist-result"></p>
                     <!-- only shows if they picked too many to count -->
                     <p id="x-note" class="x-note" hidden>
@@ -134,6 +136,8 @@
 
         <!-- map controls -->
         <div class="controls" id="map-section">
+            <!-- the month we're looking at -->
+        <h2 id="map-period">Chicago birding · January 2024</h2>
             <label for="metric">Size circles by:</label>
             <select id="metric">
                 <option value="birds">Birds counted</option>

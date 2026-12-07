@@ -124,8 +124,9 @@ finishButton.addEventListener("click", () => {
         .filter(count => count !== "X")
         .reduce((total, count) => total + count, 0);
 
+    // say exactly what this birding session produced
     document.getElementById("checklist-result").textContent =
-        `1 checklist · ${minutes} minutes · ${species} species · ${birds} birds counted`;
+    `1 practice checklist completed · ${species} species reported · ${birds} birds counted · ${minutes} minutes`;
 
     xNote.hidden = !counts.includes("X");
 
@@ -156,6 +157,15 @@ document.getElementById("restart-demo").addEventListener("click", () => {
     resultPanel.hidden = true;
     xNote.hidden = true;
     updateButtons(false);
+
+    // put the welcome back where we started
+    checklistCard.hidden = true;
+    startButton.hidden = false;
+
+    window.scrollTo({
+        top: 0,
+        behavior: reduceMotion ? "auto" : "smooth"
+
 });
 
 
