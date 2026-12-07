@@ -630,3 +630,8 @@ h1 {
 .metric-buttons {
     margin-bottom: 0;
 }
+/* map stretches to match the panel */
+.map-layout #map {
+    height: auto;
+    min-height: 450px;
+}
