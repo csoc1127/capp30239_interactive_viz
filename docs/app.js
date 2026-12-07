@@ -185,6 +185,7 @@ document.getElementById("continue-map")?.addEventListener("click", () => {
     });
 });
 
+
 // keep the map focused on chicago
 const map = new maplibregl.Map({
     container: "map",
@@ -200,7 +201,6 @@ map.once("load", () => {
     map.setMinZoom(map.getZoom());
     map.setMaxBounds(map.getBounds());
 });
-
 
 map.addControl(new maplibregl.NavigationControl());
 
@@ -232,10 +232,103 @@ map.on("load", async () => {
     const period = document.getElementById("map-period");
     const metricButtons = document.querySelectorAll(".metric-button");
 
-        // read the slider itself, some browsers remember where it was after a reload
     let selectedMonth = Number(slider.value);
     let selectedMetric = "birds";
     let openPopup = null;
+
+
+    // community panel with a d3 bar chart
+    let selectedCommunity = "UPTOWN";   // start somewhere interesting
+
+    const panelTitle = document.getElementById("panel-title");
+    const panelNote = document.getElementById("panel-note");
+    const panelIntro = document.getElementById("panel-intro");
+
+    // turn "NEAR SOUTH SIDE" into "Near South Side"
+    const niceName = name => name.toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase());
+
+    // the csv column behind each button
+    const columns = { birds: "birds_counted", species: "species", checklists: "checklists" };
+
+    // chart size, the svg stretches to fit the panel
+    const width = 320;
+    const height = 220;
+    const margin = { top: 12, right: 8, bottom: 26, left: 44 };
+
+    const chart = d3.select("#community-chart")
+        .attr("viewBox", `0 0 ${width} ${height}`);
+
+    // one slot per month along the bottom
+    const x = d3.scaleBand()
+        .domain(d3.range(1, 13))
+        .range([margin.left, width - margin.right])
+        .padding(0.2);
+
+    // bar height, the top changes with each community
+    const y = d3.scaleLinear()
+        .range([height - margin.bottom, margin.top]);
+
+    const xAxis = chart.append("g")
+        .attr("transform", `translate(0, ${height - margin.bottom})`);
+    const yAxis = chart.append("g")
+        .attr("transform", `translate(${margin.left}, 0)`);
+    const bars = chart.append("g");
+    const gaps = chart.append("g");
+
+    function drawChart() {
+        const column = columns[selectedMetric];
+
+        // all twelve months, even ones with no reports, like a pandas reindex
+        const rows = d3.range(1, 13).map(month => {
+            const report = data2024.find(d =>
+                d.community.trim().toUpperCase() === selectedCommunity && d.month === month
+            );
+            const value = report ? report[column] : null;
+            return { month, report, value: Number.isFinite(value) ? value : null };
+        });
+
+        y.domain([0, d3.max(rows, d => d.value) || 1]).nice();
+
+        xAxis.call(d3.axisBottom(x).tickFormat(m => monthNames[m - 1][0]).tickSizeOuter(0));
+        yAxis.call(d3.axisLeft(y).ticks(4, "~s"));
+
+        // one bar per month that has a number, the slider's month in burgundy
+        bars.selectAll("rect")
+            .data(rows.filter(d => d.value !== null), d => d.month)
+            .join(enter => enter.append("rect")
+                .attr("y", y(0))
+                .attr("height", 0))
+            .attr("x", d => x(d.month))
+            .attr("width", x.bandwidth())
+            .attr("fill", d => d.month === selectedMonth ? "#7A2137" : "#D9C3C8")
+            .transition()
+            .duration(reduceMotion ? 0 : 500)
+            .attr("y", d => y(d.value))
+            .attr("height", d => y(0) - y(d.value));
+
+        // a small dash where there's nothing to show, missing isn't zero
+        gaps.selectAll("text")
+            .data(rows.filter(d => d.value === null), d => d.month)
+            .join("text")
+            .attr("x", d => x(d.month) + x.bandwidth() / 2)
+            .attr("y", y(0) - 4)
+            .attr("text-anchor", "middle")
+            .text("–");
+
+        // the words above the chart
+        const now = rows[selectedMonth - 1].report;
+        const monthName = monthNames[selectedMonth - 1];
+
+        panelTitle.textContent = niceName(selectedCommunity);
+        panelNote.textContent = now
+            ? `${monthName} 2024: ${now.checklists.toLocaleString()} checklists · ` +
+              `${Number.isFinite(now.species) ? now.species : "no count of"} species · ` +
+              `${Number.isFinite(now.birds_counted) ? now.birds_counted.toLocaleString() : "no count of"} birds counted`
+            : `No checklists were submitted here in ${monthName} 2024.`;
+
+        chart.attr("aria-label",
+            `${metricLabels[selectedMetric]} by month in ${niceName(selectedCommunity)}, 2024`);
+    }
 
     // build community points for the chosen month and measure
     function makePoints(month, metric) {
@@ -321,6 +414,14 @@ map.on("load", async () => {
             ...scales[selectedMetric]
         ]);
 
+        // outline the community shown in the panel
+        map.setPaintProperty("bird-circles", "circle-stroke-color",
+            ["case", ["==", ["get", "community"], selectedCommunity], "#1F2A2E", "#FFFFFF"]);
+        map.setPaintProperty("bird-circles", "circle-stroke-width",
+            ["case", ["==", ["get", "community"], selectedCommunity], 3, 1.5]);
+
+        drawChart();
+
         metricButtons.forEach(button => {
             const active = button.dataset.metric === selectedMetric;
 
@@ -343,18 +444,27 @@ map.on("load", async () => {
         });
     });
 
-    // tell the visitor what was reported in that community
+    // clicking a circle fills the panel and shows a small popup
     map.on("click", "bird-circles", event => {
         const place = event.features[0].properties;
         const value = Number(place[selectedMetric]).toLocaleString();
 
-        openPopup = new maplibregl.Popup()
+        selectedCommunity = place.community;
+        panelIntro.hidden = true;
+        updateMap();
+
+        openPopup = new maplibregl.Popup({ offset: 10 })
             .setLngLat(event.lngLat)
-            .setText(
-                `${place.community} · ${monthNames[selectedMonth - 1]} 2024: ` +
-                `${value} ${metricLabels[selectedMetric]}`
-            )
+            .setText(`${niceName(place.community)} · ${value} ${metricLabels[selectedMetric]}`)
             .addTo(map);
+    });
+
+    // a pointer hand over circles so people know they can click
+    map.on("mouseenter", "bird-circles", () => {
+        map.getCanvas().style.cursor = "pointer";
+    });
+    map.on("mouseleave", "bird-circles", () => {
+        map.getCanvas().style.cursor = "";
     });
 
     updateMap();
