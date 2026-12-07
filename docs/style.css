@@ -517,15 +517,44 @@ footer {
     border-radius: 8px;
 }
 
+/* community name big, month right under it */
 #panel-title {
-    margin: 0 0 8px;
-    font-size: 26px;
+    margin: 0 0 2px;
+    font-size: 36px;
     font-weight: 400;
+    line-height: 1.1;
 }
 
-#panel-note {
-    margin: 0 0 12px;
-    font-size: 17px;
+#panel-month {
+    margin: 0 0 16px;
+    font-size: 21px;
+}
+
+/* three numbers side by side, big number over a small label */
+.panel-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 0 0 18px;
+}
+
+.panel-stats div {
+    padding-top: 8px;
+    border-top: 3px solid var(--rule);
+}
+
+.panel-stats div.is-active {
+    border-top-color: var(--burgundy);
+}
+
+.panel-stats dd {
+    margin: 0;
+    font-size: 27px;
+    line-height: 1.1;
+}
+
+.panel-stats dt {
+    font-size: 15px;
 }
 
 #community-chart {

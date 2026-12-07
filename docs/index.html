@@ -210,10 +210,28 @@
             <aside id="community-panel" aria-live="polite">
                 <p id="panel-intro" class="panel-intro">
                     Uptown, home of Montrose Point (where the birders tend to flock), counted more birds than any other
-                    neighborhood in every month of 2024. Click any circle to compare.
+                    neighborhood in every month of 2024. 
+                    
+                    Click any circle to compare.
                 </p>
                 <h3 id="panel-title">Uptown</h3>
-                <p id="panel-note"></p>
+                                <p id="panel-month"></p>
+
+                <!-- three numbers for the chosen month -->
+                <dl class="panel-stats">
+                    <div data-metric="checklists">
+                        <dd id="stat-checklists"></dd>
+                        <dt>checklists</dt>
+                    </div>
+                    <div data-metric="species">
+                        <dd id="stat-species"></dd>
+                        <dt>species</dt>
+                    </div>
+                    <div data-metric="birds">
+                        <dd id="stat-birds"></dd>
+                        <dt>birds counted</dt>
+                    </div>
+                </dl>
                 <svg id="community-chart" role="img"
                      aria-label="monthly reports for the selected community"></svg>
                 <p class="panel-caveat">

@@ -241,7 +241,11 @@ map.on("load", async () => {
     let selectedCommunity = "UPTOWN";   // start somewhere interesting
 
     const panelTitle = document.getElementById("panel-title");
-    const panelNote = document.getElementById("panel-note");
+    const panelMonth = document.getElementById("panel-month");
+    const statBoxes = document.querySelectorAll(".panel-stats div");
+
+
+    const show = value => Number.isFinite(value) ? value.toLocaleString() : "–";
     const panelIntro = document.getElementById("panel-intro");
 
     // turn "NEAR SOUTH SIDE" into "Near South Side"
@@ -320,11 +324,18 @@ map.on("load", async () => {
         const monthName = monthNames[selectedMonth - 1];
 
         panelTitle.textContent = niceName(selectedCommunity);
-        panelNote.textContent = now
-            ? `${monthName} 2024: ${now.checklists.toLocaleString()} checklists · ` +
-              `${Number.isFinite(now.species) ? now.species : "no count of"} species · ` +
-              `${Number.isFinite(now.birds_counted) ? now.birds_counted.toLocaleString() : "no count of"} birds counted`
-            : `No checklists were submitted here in ${monthName} 2024.`;
+        panelMonth.textContent = now
+            ? `${monthName} 2024`
+            : `${monthName} 2024 · no checklists submitted`;
+
+        document.getElementById("stat-checklists").textContent = now ? show(now.checklists) : "–";
+        document.getElementById("stat-species").textContent = now ? show(now.species) : "–";
+        document.getElementById("stat-birds").textContent = now ? show(now.birds_counted) : "–";
+
+        // underline the number the chart is showing
+        statBoxes.forEach(box => {
+            box.classList.toggle("is-active", box.dataset.metric === selectedMetric);
+        });
 
         chart.attr("aria-label",
             `${metricLabels[selectedMetric]} by month in ${niceName(selectedCommunity)}, 2024`);
