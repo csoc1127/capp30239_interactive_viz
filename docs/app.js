@@ -107,8 +107,8 @@ function showBirds() {
     for (const [name, count] of entries) {
         const item = document.createElement("li");
         item.textContent = count === "X"
-            ? `${name} · X (seen, not counted)`
-            : `${name} · ${count}`;
+            ? `${name} | X (seen, not counted)`
+            : `${name} | ${count}`;
         birdList.appendChild(item);
     }
 }
@@ -126,7 +126,7 @@ finishButton.addEventListener("click", () => {
 
     // say exactly what this birding session produced
     document.getElementById("checklist-result").textContent =
-    `1 practice checklist completed · ${species} species reported · ${birds} birds counted · ${minutes} minutes`;
+        `1 practice checklist completed | ${species} species reported | ${birds} birds counted | ${minutes} minutes`;
 
     xNote.hidden = !counts.includes("X");
 
@@ -135,17 +135,16 @@ finishButton.addEventListener("click", () => {
 });
 
 
-// start again from 7:05
+// start again from the welcome
 document.getElementById("restart-demo").addEventListener("click", () => {
     current = 0;
     minutes = 0;
     sightings = {};
 
-    // hide every moment except the first
+    // reset the morning and goose choices
     moments.forEach((moment, index) => {
         moment.hidden = index !== 0;
     });
-
     document.querySelectorAll(".flock-choice").forEach(choice => {
         choice.disabled = false;
         choice.classList.remove("chosen");
@@ -153,19 +152,37 @@ document.getElementById("restart-demo").addEventListener("click", () => {
 
     tripMinutes.textContent = "0 minutes";
     showBirds();
-
     resultPanel.hidden = true;
     xNote.hidden = true;
     updateButtons(false);
 
-    // put the welcome back where we started
+    // close the card before moving back up
     checklistCard.hidden = true;
     startButton.hidden = false;
+    startButton.focus({ preventScroll: true });
 
-    window.scrollTo({
-        top: 0,
-        behavior: reduceMotion ? "auto" : "smooth"
+    // clear any old map anchor and jump to the top
+    history.replaceState(null, "", location.pathname + location.search);
+    const root = document.documentElement;
+    const oldBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
 
+    requestAnimationFrame(() => {
+        document.querySelector("header").scrollIntoView({
+            block: "start",
+            behavior: "instant"
+        });
+        window.scrollTo(0, 0);
+        root.style.scrollBehavior = oldBehavior;
+    });
+});
+
+// continue straight to the map if the second button is present
+document.getElementById("continue-map")?.addEventListener("click", () => {
+    document.getElementById("map-section")?.scrollIntoView({
+        block: "start",
+        behavior: "smooth"
+    });
 });
 
 
