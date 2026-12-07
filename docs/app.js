@@ -195,6 +195,13 @@ const map = new maplibregl.Map({
     scrollZoom: true
 });
 
+// once the whole city fits, don't let anyone zoom out past it or wander off
+map.once("load", () => {
+    map.setMinZoom(map.getZoom());
+    map.setMaxBounds(map.getBounds());
+});
+
+
 map.addControl(new maplibregl.NavigationControl());
 
 

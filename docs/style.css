@@ -102,7 +102,7 @@ h1 {
 .subtitle {
     max-width: 710px;
     margin: 0;
-    font-size: 21px;
+    font-size: 24px;
     line-height: 1.45;
 }
 
@@ -491,5 +491,58 @@ footer {
     #map {
         height: 65vh;
         min-height: 390px;
+    }
+}
+
+/* map on the left, community chart on the right */
+.map-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+    width: calc(100% - 80px);
+    max-width: 1100px;
+    margin: 0 auto 80px;
+}
+
+.map-layout #map {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+}
+
+#community-panel {
+    padding: 20px;
+    background: var(--notebook);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+}
+
+#panel-title {
+    margin: 0 0 8px;
+    font-size: 26px;
+    font-weight: 400;
+}
+
+#panel-note {
+    margin: 0 0 12px;
+    font-size: 17px;
+}
+
+#community-chart {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* stack them when the screen gets narrow */
+@media (max-width: 900px) {
+    .map-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .map-layout {
+        width: calc(100% - 32px);
     }
 }

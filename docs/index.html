@@ -202,7 +202,18 @@
 
 
         <!-- watercolor map -->
-        <div id="map"></div>
+                <!-- map and community panel side by side -->
+        <div class="map-layout">
+            <div id="map"></div>
+
+            <!-- click a circle to fill this in -->
+            <aside id="community-panel" aria-live="polite">
+                <h3 id="panel-title">Pick a community</h3>
+                <p id="panel-note">Click any circle to see how its reports changed across 2024.</p>
+                <svg id="community-chart" role="img"
+                     aria-label="monthly reports for the selected community"></svg>
+            </aside>
+        </div>
 
     </main>
 
