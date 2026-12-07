@@ -301,14 +301,14 @@ h1 {
     font-size: 17px;
 }
 
-.checklist-demo #restart-demo {
+/* .checklist-demo #restart-demo {
     padding: 0;
     background: transparent;
     color: var(--ink);
     border: 0;
     text-decoration: underline;
     text-underline-offset: 3px;
-}
+} */
 
 /* the map is wider than the story but keeps its margins */
 .controls,
